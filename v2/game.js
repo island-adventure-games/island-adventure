@@ -149,7 +149,7 @@ function act(){if(!S.started||talking)return;const g=target();if(!g)return;
  if(g.k==='cook'){if(S.inv.fish>0){S.inv.fish--;S.inv.cooked++;toast('🔥 '+t('cooked'));hud()}else toast(t('needFire'));return}
  if(g.k==='sleep'){if(!isNight()){toast(t('tooEarly'));return}S.time=0.27;S.day++;S.energy=100;S.slept=true;toast(t('slept'),3200);checkObj();return}
  const n=g.n;n.left--;n.cool=40;
- if(n.type==='crate'){S.crateOpen++;give('rope',1);S.inv.water++;S.inv.stone+=2;S.inv.wood+=2;toast(t('got')+' '+t('rope')+', '+t('water')+', '+t('stone')+', '+t('wood'));checkObj()}
+ if(n.type==='crate'){S.crateOpen++;give('rope',1);S.inv.water++;S.inv.stone+=2;S.inv.wood+=3;toast(t('got')+' '+t('rope')+', '+t('water')+', '+t('stone')+', '+t('wood'));checkObj()}
  else if(n.type==='palm')give('coconut',2);
  else if(n.type==='banana'){give('banana',2);S.inv.fiber++}
  else if(n.type==='rock')give('stone',2);
