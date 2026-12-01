@@ -42,11 +42,11 @@ vec3 tri(sampler2D t,vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(4.));w/=(w.x+
 float TW,TS,TR,TWET;vec3 TN;`).replace('#include <map_fragment>',`
 vec3 tn_=normalize(vWn);float slope=1.-tn_.y;float h_=vWp.y;
 float wg=smoothstep(1.8,3.4,h_)*(1.-smoothstep(.14,.32,slope));float wr=clamp(smoothstep(.2,.4,slope),0.,1.);float ws=clamp(1.-wg-wr,0.,1.);
-vec3 cg=tri(gc,vWp,tn_,.16);vec3 cg2=tri(gc,vWp,tn_,.021);cg=mix(cg,cg*cg2*1.9,.5)*vec3(.62,.8,.48);
-vec3 cs=tri(sc,vWp,tn_,.12)*vec3(1.08,.98,.85);vec3 cr=tri(rc,vWp,tn_,.09)*.8;
-float wet=1.-smoothstep(-.4,.9,h_);cs*=mix(1.,.45,wet);
+vec3 cg=tri(gc,vWp,tn_,.16);vec3 cg2=tri(gc,vWp,tn_,.021);cg=mix(cg,cg*cg2*1.9,.5)*vec3(.8,1.0,.55);
+vec3 cs=tri(sc,vWp,tn_,.12)*vec3(1.35,1.25,1.1);vec3 cr=tri(rc,vWp,tn_,.09)*.8;
+float wet=1.-smoothstep(-.6,.5,h_);cs*=mix(1.,.55,wet);
 float sw=max(wg+ws+wr,.001);diffuseColor.rgb=(cg*wg+cs*ws+cr*wr)/sw;
-TN=(tri(gn,vWp,tn_,.16)*wg+tri(sn,vWp,tn_,.12)*ws+tri(rn,vWp,tn_,.09)*wr)/sw;TWET=wet*ws;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 pn_=(TN-.5)*2.;normal=normalize(normal+normalize((viewMatrix*vec4(pn_.x,0.,pn_.y,0.)).xyz)*.55);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.4,TWET);');};
+TN=(tri(gn,vWp,tn_,.16)*wg+tri(sn,vWp,tn_,.12)*ws+tri(rn,vWp,tn_,.09)*wr)/sw;TWET=wet*ws;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 pn_=(TN-.5)*2.;normal=normalize(normal+normalize((viewMatrix*vec4(pn_.x,0.,pn_.y,0.)).xyz)*.2);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.4,TWET);');};
 const ter=new THREE.Mesh(g,tmat);ter.receiveShadow=true;scene.add(ter);
 // water: three.js Water with a generated tiling normal map (mipmapped, no aliasing)
 const wn=new THREE.TextureLoader().load('waternormals.png');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;wn.anisotropy=8;
