@@ -14,13 +14,13 @@
 <script type="module">
 import * as THREE from 'three';import {Sky} from './Sky.js';import {Water} from './Water.js';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
 const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<800;let QL=MOBILE?'mid':'high';
-const renderer=new THREE.WebGLRenderer({antialias:!MOBILE});const pr=()=>Math.min(devicePixelRatio,MOBILE?1.5:2);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const pr=()=>Math.min(devicePixelRatio,QL==='high'?3:QL==='mid'?2.25:1.25);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,900);
 const sky=new Sky();sky.scale.setScalar(450000);scene.add(sky);const su=sky.material.uniforms;su.turbidity.value=8;su.rayleigh.value=2.2;su.mieCoefficient.value=0.006;su.mieDirectionalG.value=0.92;
 const sun=new THREE.Vector3();sun.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-11),THREE.MathUtils.degToRad(215));su.sunPosition.value.copy(sun);
 scene.fog=new THREE.Fog(0xd98a5a,60,420);
-const dl=new THREE.DirectionalLight(0xffb070,3.2);dl.position.copy(sun).multiplyScalar(80);dl.castShadow=true;const SM=()=>QL==='low'?0:(MOBILE?1024:2048);dl.shadow.mapSize.set(SM()||512,SM()||512);const sc=dl.shadow.camera;sc.left=-30;sc.right=30;sc.top=30;sc.bottom=-30;sc.near=1;sc.far=200;dl.shadow.bias=-0.0004;scene.add(dl,dl.target);
+const dl=new THREE.DirectionalLight(0xffb070,3.2);dl.position.copy(sun).multiplyScalar(80);dl.castShadow=true;const SM=()=>QL==='low'?0:2048;dl.shadow.mapSize.set(SM()||512,SM()||512);const sc=dl.shadow.camera;sc.left=-30;sc.right=30;sc.top=30;sc.bottom=-30;sc.near=1;sc.far=200;dl.shadow.bias=-0.0004;scene.add(dl,dl.target);
 scene.add(new THREE.HemisphereLight(0xd0a8c0,0xa07a52,3.4));
 const RAD=70;function hAt(x,z){const r=Math.hypot(x,z)/RAD;return (1-r*r)*5.5-1.6+Math.sin(x*.11)*Math.cos(z*.13)*.5+Math.sin(x*.37+z*.21)*.12}
 // terrain with detail texture
@@ -118,7 +118,7 @@ jel.addEventListener('pointerdown',e=>{jid=e.pointerId;jel.setPointerCapture(jid
 let yaw=.5,pitch=.42,dist=7,distT=7,dr=null;renderer.domElement.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY]});addEventListener('pointermove',e=>{if(dr&&e.target===renderer.domElement){yaw-=(e.clientX-dr[0])*.006;pitch=Math.max(.05,Math.min(1.2,pitch+(e.clientY-dr[1])*.004));dr=[e.clientX,e.clientY]}});addEventListener('pointerup',()=>dr=null);
 addEventListener('wheel',e=>{distT=Math.max(3,Math.min(14,distT+e.deltaY*.01))});function camTog(){distT=distT>5?3.2:6}document.getElementById('cam').onclick=camTog;
 function qualTog(){QL=QL==='high'?'mid':QL==='mid'?'low':'high';applyQ();toast('Quality: '+QL)}document.getElementById('qual').onclick=qualTog;
-function applyQ(){water.visible=QL!=='low';lowWater.visible=QL==='low';foam.visible=QL!=='low';renderer.shadowMap.enabled=QL!=='low';renderer.setPixelRatio(QL==='low'?1:pr());renderer.setSize(innerWidth,innerHeight);dl.castShadow=QL!=='low';scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function applyQ(){water.visible=QL!=='low';lowWater.visible=QL==='low';foam.visible=QL!=='low';renderer.shadowMap.enabled=QL!=='low';renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);dl.castShadow=QL!=='low';scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
 const st={wood:0,coco:0};const toast=(m)=>{const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',1400)};
 function near(){let b=null,bd=3.4;for(const p of palms){if(p.fall>0||p.gone)continue;const d=Math.hypot(p.x-hero.position.x,p.z-hero.position.z);if(d<bd){bd=d;b=p}}return b}
 let hp=100,kills=0,vy=0,jy=0,rollT=0,atkT=0,hitQ=null;const hpEl=document.getElementById('hp');
