@@ -51,7 +51,27 @@ const ter=new THREE.Mesh(g,tmat);ter.receiveShadow=true;scene.add(ter);
 // water: three.js Water with a generated tiling normal map (mipmapped, no aliasing)
 const wn=new THREE.TextureLoader().load('waternormals.png');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;wn.anisotropy=8;
 const wg=new THREE.PlaneGeometry(1600,1600);
-let water=new Water(wg,{textureWidth:MOBILE?256:512,textureHeight:MOBILE?256:512,waterNormals:wn,sunDirection:sun.clone().normalize(),sunColor:0xffb878,waterColor:0x0f7a80,distortionScale:2.2,fog:true});water.material.uniforms.size.value=.15;water.rotation.x=-Math.PI/2;water.position.y=-.1;scene.add(water);
+const WTm={value:0};const wmat=new THREE.MeshStandardMaterial({color:0x2a9aa0,roughness:.12,metalness:0,transparent:true});wmat.userData.t=WTm;
+wmat.onBeforeCompile=sh=>{sh.uniforms.wT=WTm;
+sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWw=(modelMatrix*vec4(position,1.)).xyz;');
+sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWw;uniform float wT;
+float hA(vec2 p){float r=length(p)/70.;return (1.-r*r)*5.5-1.6+sin(p.x*.11)*cos(p.y*.13)*.5+sin(p.x*.37+p.y*.21)*.12;}
+float wv(vec2 p,float t){return sin(p.x*.9+t*1.3)*.5+sin(p.y*1.3-t*1.1)*.5+sin((p.x+p.y)*.6+t*.8)*.4+sin((p.x-p.y)*2.1+t*1.9)*.2+sin(p.x*3.7+p.y*2.3+t*2.6)*.1;}
+float WD,WF;vec3 WN;`).replace('#include <map_fragment>',`
+vec2 p_=vWw.xz;float t_=wT;float e_=.12;float w0=wv(p_,t_);
+float far_=smoothstep(25.,160.,length(vWw-cameraPosition));
+WN=normalize(vec3(-(wv(p_+vec2(e_,0.),t_)-w0)/e_*.1,1.,-(wv(p_+vec2(0.,e_),t_)-w0)/e_*.1));WN=normalize(mix(WN,vec3(0.,1.,0.),far_));
+float dp=max(-.1-hA(p_),0.);
+vec3 deep=vec3(.03,.16,.24),mid=vec3(.05,.38,.44),shal=vec3(.2,.72,.62);
+vec3 col=mix(mid,deep,smoothstep(1.5,12.,dp));col=mix(shal,col,smoothstep(0.,2.5,dp));
+float ph=dp*1.3-t_*.9+sin(p_.x*.4)*.6;float band=smoothstep(.5,1.,sin(ph*3.1)*.5+.5)+.55*smoothstep(.62,1.,sin(ph*5.9+2.1)*.5+.5);
+float zone=smoothstep(2.2,.3,dp);float edge=smoothstep(.5,.03,dp);float nz=sin(p_.x*2.3+p_.y*1.7+t_)*.5+.5;
+float foam=clamp(band*zone*(.4+.6*nz)+edge*(.5+.5*nz),0.,1.);
+col+=vec3(.16,.24,.26)*smoothstep(1.,1.7,wv(p_*.55,t_*1.3))*(1.-foam);
+diffuseColor.rgb=mix(col,vec3(.95,.93,.88),foam*.9);
+diffuseColor.a=clamp(mix(.97,.15,smoothstep(1.8,0.,dp)),0.,1.);diffuseColor.a=max(diffuseColor.a,foam*.95);WF=foam;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(WN,0.)).xyz);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.1,.7,WF);');};
+let water=new THREE.Mesh(wg,wmat);water.rotation.x=-Math.PI/2;water.position.y=-.1;scene.add(water);
 const lowWater=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x1a4a5a,roughness:.25,metalness:.1,normalMap:wn,normalScale:new THREE.Vector2(.3,.3)}));lowWater.rotation.x=-Math.PI/2;lowWater.position.y=-.1;lowWater.visible=false;scene.add(lowWater);wn.repeat.set(1,1);
 // shore foam ring (soft white sprites strip)
 const foamTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
@@ -120,7 +140,7 @@ window.__g={hero,palms,joy,st,act,attack,jump,roll,crabs,camera,A,mixer,get cur(
 function blocked(x,z){if(hAt(x,z)<0.12)return true;for(const p of palms)if(!p.gone&&p.fall===0&&Math.hypot(p.x-x,p.z-z)<.5)return true;for(const b of blockers)if(Math.hypot(b.x-x,b.z-z)<b.r)return true;return false}
 let ph=0,lastP=[hero.position.x,hero.position.z],pc=0,T=0,prev=performance.now(),dead=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;T+=dt;
- water.material.uniforms.time.value+=dt*.6;
+ WTm.value+=dt;
  let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}
  const alive=hp>0;atkT=Math.max(0,atkT-dt);if(hitQ!==null){hitQ-=dt;if(hitQ<=0){hitQ=null;strike()}}
  const run=keys.shift?1:0;let sp=(run?5.2:(m>.6?3.6:2)),moving=alive&&m>.12&&atkT<=.3;
