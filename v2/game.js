@@ -11,7 +11,7 @@ wood:'Wood',stone:'Stone',coconut:'Coconut',banana:'Banana',fiber:'Fiber',fish:'
 pack:'Backpack & crafting',inv:'Inventory',empty:'Empty',craft:'Crafting',make:'Make',close:'Close',
 campfire:'Campfire',spear:'Spear',shelter:'Shelter',bottle:'Water flask',
 needs:'Needs',placed:'Placed.',cant:'Not enough materials.',notHere:'Cannot build here.',
-got:'You got',crate:'Open the crate',palm:'Pick coconuts',rock:'Break stones',sticks:'Collect wood',banana:'Pick bananas',drink:'Drink fresh water',fishing:'Fish with spear',cook:'Cook fish on fire',sleep:'Sleep in shelter',talk:'Talk',eat:'Eat',
+got:'You got',crate:'Open the crate',palm:'Pick coconuts',tree:'Chop tree',rock:'Break stones',sticks:'Collect wood',banana:'Pick bananas',drink:'Drink fresh water',fishing:'Fish with spear',cook:'Cook fish on fire',sleep:'Sleep in shelter',talk:'Talk',eat:'Eat',
 empty2:'Nothing left, it grows back soon.',needSpear:'You need a spear to fish.',needFire:'Cook it on a campfire.',noFish:'No fish biting. Try again.',
 tooEarly:'You can only sleep at night.',slept:'You slept through the night. Energy restored.',
 eatCoco:'Ate a coconut',eatBan:'Ate a banana',eatCook:'Ate cooked fish',
@@ -29,7 +29,7 @@ wood:'خشب',stone:'حجر',coconut:'جوز هند',banana:'موز',fiber:'أل
 pack:'الشنطة والصناعة',inv:'الشنطة',empty:'فاضية',craft:'الصناعة',make:'اصنع',close:'إغلاق',
 campfire:'نار مخيم',spear:'رمح',shelter:'مأوى',bottle:'قربة مية',
 needs:'محتاج',placed:'تم التركيب.',cant:'الخامات مش كفاية.',notHere:'مينفعش تبني هنا.',
-got:'خدت',crate:'افتح الصندوق',palm:'اجمع جوز هند',rock:'اكسر حجارة',sticks:'اجمع خشب',banana:'اقطف موز',drink:'اشرب مية عذبة',fishing:'اصطاد بالرمح',cook:'اطبخ السمك على النار',sleep:'نام في المأوى',talk:'اتكلم',eat:'كُل',
+got:'خدت',crate:'افتح الصندوق',palm:'اجمع جوز هند',tree:'اقطع الشجرة',rock:'اكسر حجارة',sticks:'اجمع خشب',banana:'اقطف موز',drink:'اشرب مية عذبة',fishing:'اصطاد بالرمح',cook:'اطبخ السمك على النار',sleep:'نام في المأوى',talk:'اتكلم',eat:'كُل',
 empty2:'مفيش حاجة دلوقتي، هتنمو تاني قريب.',needSpear:'محتاج رمح عشان تصطاد.',needFire:'اطبخه على نار المخيم.',noFish:'مفيش سمك بياكل. جرب تاني.',
 tooEarly:'مينفعش تنام غير بالليل.',slept:'نمت لحد الصبح. الطاقة رجعت.',
 eatCoco:'أكلت جوزة هند',eatBan:'أكلت موزة',eatCook:'أكلت سمك مطبوخ',
@@ -45,7 +45,7 @@ elder:'الشيخ موسى',fisher:'الصياد نبيل',girl:'سلمى الص
 const t=k=>T[LANG][k]!==undefined?T[LANG][k]:k;
 
 // ---- assets
-const IM={};const files=['map.jpg','mask.png','hero_down','hero_left','hero_right','hero_up','p_palm','p_rock','p_sticks','p_crate','p_fire','p_shelter','p_rack','p_banana','npc_elder','npc_fisher','npc_girl','npc_healer'];
+const IM={};const files=['map.jpg','mask.png','hero_down','hero_left','hero_right','hero_up','walk_down','walk_left','walk_right','walk_up','canopy','tree_palm1','tree_broad','tree_palm2','tree_banana','stump1','stump2','p_palm','p_rock','p_sticks','p_crate','p_fire','p_shelter','p_rack','p_banana','npc_elder','npc_fisher','npc_girl','npc_healer'];
 function load(n){return new Promise(r=>{const i=new Image();i.onload=()=>{IM[n.replace(/\..*/,'')]=i;r()};i.onerror=()=>r();i.src=n.includes('.')?n:n+'.png'})}
 let mask,maskW,maskH;
 function walkable(x,y){if(x<1||y<1||x>=maskW-1||y>=maskH-1)return false;const k=(((y|0)*maskW)+(x|0))*4;return mask[k]>128}
@@ -64,6 +64,9 @@ function node(type,x,y){N.push({type,x,y,left:type==='crate'?1:3,cool:0})}
  ['rock',812,138],['rock',818,160],
  ['palm',990,330],['banana',1040,310]
 ].forEach(a=>node(a[0],a[1],a[2]));
+const TMETA={"tree_palm1": [161, 300, 50], "tree_broad": [171, 280, 82], "tree_palm2": [160, 300, 80], "tree_banana": [155, 260, 91], "stump1": [112, 110, 40], "stump2": [140, 120, 81], "log1": [98, 70, 32], "logs": [99, 80, 37]};
+const TREES=[[932, 548, "tree_palm2", "stump1"], [1076, 464, "tree_banana", "stump2"], [804, 308, "tree_palm2", "stump1"], [916, 428, "tree_banana", "stump2"], [1112, 592, "tree_palm1", "stump1"], [568, 684, "tree_banana", "stump2"], [1232, 416, "tree_broad", "stump1"], [1176, 556, "tree_palm2", "stump2"], [936, 352, "tree_palm2", "stump1"], [784, 368, "tree_banana", "stump2"], [136, 400, "tree_banana", "stump2"], [664, 424, "tree_banana", "stump2"], [820, 548, "tree_palm1", "stump1"], [756, 592, "tree_broad", "stump2"], [656, 676, "tree_palm1", "stump1"], [572, 608, "tree_palm2", "stump2"], [872, 508, "tree_broad", "stump2"], [1204, 484, "tree_palm1", "stump2"], [700, 300, "tree_banana", "stump1"], [404, 452, "tree_palm1", "stump1"], [744, 424, "tree_palm1", "stump1"], [1132, 492, "tree_banana", "stump2"], [840, 412, "tree_palm1", "stump2"], [556, 424, "tree_palm2", "stump1"], [68, 428, "tree_broad", "stump1"], [652, 592, "tree_broad", "stump2"], [360, 284, "tree_palm2", "stump1"], [320, 212, "tree_broad", "stump1"], [1124, 232, "tree_banana", "stump1"], [420, 612, "tree_palm2", "stump2"]].map(a=>({x:a[0],y:a[1],k:a[2],st:a[3],hp:3,gone:false,sh:0}));
+function treeHit(x,y){for(const t of TREES)if(!t.gone&&(x-t.x)**2+(y-t.y)**2<64)return true;return false}
 const SPOTS={drink:[{x:508,y:352},{x:640,y:316}],fish:[{x:1385,y:452}]};
 const NPC=[
  {id:'elder',x:1065,y:338,img:'npc_elder'},
@@ -136,6 +139,7 @@ function checkObj(){let o=S.obj;
 // ---- interaction target
 function target(){let best=null,bd=1e9;const R=34;
  for(const n of N){if(n.left<=0)continue;const d=dist(S.px,S.py,n.x,n.y+8);if(d<R&&d<bd){bd=d;best={k:'node',n,label:t(n.type==='crate'?'crate':n.type)}}}
+ for(const tr of TREES){if(tr.gone)continue;const d=dist(S.px,S.py,tr.x,tr.y);if(d<38&&d<bd){bd=d;best={k:'tree',tr,label:t('tree')}}}
  for(const s of SPOTS.drink){const d=dist(S.px,S.py,s.x,s.y);if(d<44&&d<bd){bd=d;best={k:'drink',label:t('drink')}}}
  for(const s of SPOTS.fish){const d=dist(S.px,S.py,s.x,s.y);if(d<50&&d<bd){bd=d;best={k:'fish',label:t('fishing')}}}
  for(const f of S.fires){const d=dist(S.px,S.py,f.x,f.y);if(d<40&&d<bd){bd=d;best={k:'cook',label:t('cook')}}}
@@ -144,6 +148,7 @@ function target(){let best=null,bd=1e9;const R=34;
  return best}
 function act(){if(!S.started||talking)return;const g=target();if(!g)return;
  if(g.k==='npc'){openTalk(g.p);return}
+ if(g.k==='tree'){const tr=g.tr;tr.hp--;tr.sh=0.35;if(tr.hp>0){toast('🪓 '+(3-tr.hp)+'/3',900);return}tr.gone=true;give('wood',4);if(tr.k.indexOf('palm')>=0||tr.k==='tree_banana'){S.inv[tr.k==='tree_banana'?'banana':'coconut']++;hud()}return}
  if(g.k==='drink'){S.thirst=Math.min(100,S.thirst+40);S.drank=true;toast('💧 '+t('drink'));checkObj();return}
  if(g.k==='fish'){if(!S.spear){toast(t('needSpear'));return}if(Math.random()<0.6){give('fish',1)}else toast(t('noFish'));return}
  if(g.k==='cook'){if(S.inv.fish>0){S.inv.fish--;S.inv.cooked++;toast('🔥 '+t('cooked'));hud()}else toast(t('needFire'));return}
@@ -228,7 +233,7 @@ addEventListener('resize',resize);
 
 // ---- update/draw
 let last=0;
-function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidden')&&false){}
+function update(dt){for(const t of TREES)if(t.sh>0)t.sh=Math.max(0,t.sh-dt);if(!S.started||talking||!$('panel').classList.contains('hidden')&&false){}
  if(S.started){
   let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
   const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
@@ -236,7 +241,7 @@ function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidd
   const sp=(S.energy<8?34:62)*(isNight()?0.95:1);S.mv=m>0.15;
   if(S.mv){if(Math.abs(dx)>Math.abs(dy))S.dir=dx>0?'right':'left';else S.dir=dy>0?'down':'up';
    let nx=S.px+dx*sp*dt,ny=S.py+dy*sp*dt;
-   const ok=(x,y)=>walkable(x,y)&&walkable(x-2,y)&&walkable(x+2,y);
+   const ok=(x,y)=>walkable(x,y)&&walkable(x-2,y)&&walkable(x+2,y)&&!treeHit(x,y);
    const step=Math.hypot(nx-S.px,ny-S.py);let moved=false;
    if(ok(nx,ny)){S.px=nx;S.py=ny;moved=true}
    else{
@@ -257,6 +262,7 @@ function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidd
   const g=target();const pe=$('prompt');if(g&&!talking){pe.textContent=(document.body.classList.contains('touch')?'':'[E] ')+g.label;pe.classList.add('on')}else pe.classList.remove('on')
  }}
 let hudT=0;
+const WALKM={down:[145,305,81],left:[168,300,88],right:[190,301,95],up:[145,300,86]};
 const SPR={palm:[0.17],rock:[0.12],sticks:[0.1],crate:[0.1],fire:[0.1],shelter:[0.13],rack:[0.1],banana:[0.15]};
 function spr(name,x,y,s){const i=IM[name];if(!i)return;const w=i.width*s,h=i.height*s;cx.drawImage(i,x-w/2,y-h,w,h)}
 function draw(ts){
@@ -267,15 +273,20 @@ function draw(ts){
  if(IM.map)cx.drawImage(IM.map,0,0,WU,HU);
  // y-sorted objects
  const list=[];
+ for(const tr of TREES){const m=TMETA[tr.k],sm=TMETA[tr.st],sc=0.2;if(tr.gone){const si=IM[tr.st];if(si)list.push({y:tr.y,f:()=>{const k=0.2;cx.drawImage(si,tr.x-sm[2]*k,tr.y-sm[1]*k+2,sm[0]*k,sm[1]*k)}});continue}
+  const im=IM[tr.k];if(!im)continue;list.push({y:tr.y,f:()=>{cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(tr.x,tr.y,11,4,0,0,7);cx.fill();const sw=tr.sh>0?Math.sin(tr.sh*60)*tr.sh*5:0;cx.save();cx.translate(tr.x,tr.y);cx.rotate(sw*0.02);cx.drawImage(im,-m[2]*sc,-m[1]*sc,m[0]*sc,m[1]*sc);cx.restore()}})}
  for(const n of N){if(n.left>0)list.push({y:n.y,f:()=>{const type=n.type==='crate'?'crate':n.type;spr('p_'+type,n.x,n.y,SPR[type][0])}})}
  for(const f of S.fires)list.push({y:f.y,f:()=>{spr('p_fire',f.x,f.y+4,0.07);const fl=0.5+0.5*Math.sin(ts/90+f.x);}});
  for(const f of S.shelters)list.push({y:f.y,f:()=>spr('p_shelter',f.x,f.y,0.1)});
  for(const p of NPC)list.push({y:p.y,f:()=>{const i=IM[p.img];if(!i)return;const h=32,w=i.width*h/i.height;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(p.x,p.y,10,4,0,0,7);cx.fill();cx.drawImage(i,p.x-w/2,p.y-h+2+Math.sin(ts/700+p.x)*0.5,w,h)}});
  list.push({y:S.py,f:()=>{const i=IM['hero_'+S.dir];if(!i)return;const h=32,w=i.width*h/i.height;
    cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(S.px,S.py,9,3.5,0,0,7);cx.fill();
-   const bob=S.mv?Math.abs(Math.sin(S.ph))*2.2:Math.sin(ts/600)*0.4;const tilt=S.mv?Math.sin(S.ph)*0.05:0;
-   cx.save();cx.translate(S.px,S.py+1);cx.rotate(tilt);cx.drawImage(i,-w/2,-h-bob,w,h);cx.restore()}});
+   const wk=IM['walk_'+S.dir],M=WALKM[S.dir];
+   if(S.mv&&wk&&M){const fi=Math.floor(((S.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*6)%6,k=h/300;
+    cx.drawImage(wk,fi*M[0],0,M[0],M[1],S.px-M[2]*k,S.py+1-M[1]*k,M[0]*k,M[1]*k)}
+   else{const bob=Math.sin(ts/600)*0.4;cx.drawImage(i,S.px-w/2,S.py+1-h-bob,w,h)}}});
  list.sort((a,b)=>a.y-b.y);list.forEach(o=>o.f());
+ if(IM.canopy)cx.drawImage(IM.canopy,0,0,WU,HU);
  // night overlay
  const nn=nightness();
  if(nn>0.01){cx.setTransform(1,0,0,1,0,0);const oc=draw.oc||(draw.oc=document.createElement('canvas'));if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}
@@ -294,6 +305,6 @@ Promise.all(files.map(load)).then(()=>{
  if(!walkable(S.px,S.py)){let best=null,bd=1e9;for(let yy=0;yy<maskH;yy+=3)for(let xx=0;xx<maskW;xx+=3)if(walkable(xx,yy)){const d=Math.hypot(xx-S.px,yy-S.py);if(d<bd){bd=d;best=[xx,yy]}}if(best){S.px=best[0];S.py=best[1]}}
  resize();applyLang();hud();requestAnimationFrame(loop);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.x=joy.y=0});
  const m=location.hash.match(/demo=(\d+),(\d+),([\d.]+)(?:,(\w+))?/);if(m){$('title').classList.add('hidden');S.started=true;S.px=+m[1];S.py=+m[2];S.time=+m[3];if(m[4])S.dir=m[4];S.inv.wood=6;S.inv.stone=3;S.inv.fiber=4;S.inv.banana=2}});
-window.__g={S,N,NPC,craft,act,walkable,SPOTS,setT:v=>{S.time=v},start:()=>$('bStart').click(),talk:i=>openTalk(NPC[i]),panel:()=>panel(true),aiPanel,keys,joy};
+window.__g={TREES,S,N,NPC,craft,act,walkable,SPOTS,setT:v=>{S.time=v},start:()=>$('bStart').click(),talk:i=>openTalk(NPC[i]),panel:()=>panel(true),aiPanel,keys,joy};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
