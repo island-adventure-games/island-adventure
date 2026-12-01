@@ -51,7 +51,7 @@ const ter=new THREE.Mesh(g,tmat);ter.receiveShadow=true;scene.add(ter);
 // water: three.js Water with a generated tiling normal map (mipmapped, no aliasing)
 const wn=new THREE.TextureLoader().load('waternormals.png');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;wn.anisotropy=8;
 const wg=new THREE.PlaneGeometry(1600,1600);
-let water=new Water(wg,{textureWidth:MOBILE?256:512,textureHeight:MOBILE?256:512,waterNormals:wn,sunDirection:sun.clone().normalize(),sunColor:0xffb878,waterColor:0x0a2a3a,distortionScale:2.2,fog:true});water.material.uniforms.size.value=.15;water.rotation.x=-Math.PI/2;water.position.y=-.1;scene.add(water);
+let water=new Water(wg,{textureWidth:MOBILE?256:512,textureHeight:MOBILE?256:512,waterNormals:wn,sunDirection:sun.clone().normalize(),sunColor:0xffb878,waterColor:0x0f7a80,distortionScale:2.2,fog:true});water.material.uniforms.size.value=.15;water.rotation.x=-Math.PI/2;water.position.y=-.1;scene.add(water);
 const lowWater=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x1a4a5a,roughness:.25,metalness:.1,normalMap:wn,normalScale:new THREE.Vector2(.3,.3)}));lowWater.rotation.x=-Math.PI/2;lowWater.position.y=-.1;lowWater.visible=false;scene.add(lowWater);wn.repeat.set(1,1);
 // shore foam ring (soft white sprites strip)
 const foamTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
