@@ -13,8 +13,8 @@
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';import {Sky} from './Sky.js';import {Water} from './Water.js';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
-const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<800;let QL=MOBILE?'mid':'high';
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});const pr=()=>Math.min(devicePixelRatio,QL==='high'?3:QL==='mid'?2.25:1.25);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
+const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<800;const UP=new URLSearchParams(location.search);let QL=UP.get('q')||(MOBILE?'mid':'high');
+const renderer=new THREE.WebGLRenderer({antialias:UP.get('aa')!=='0',powerPreference:'high-performance'});const pr=()=>Math.min(devicePixelRatio,QL==='high'?3:QL==='mid'?2.25:1.25);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,900);
 const sky=new Sky();sky.scale.setScalar(450000);scene.add(sky);const su=sky.material.uniforms;su.turbidity.value=8;su.rayleigh.value=2.2;su.mieCoefficient.value=0.006;su.mieDirectionalG.value=0.92;
