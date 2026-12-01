@@ -236,8 +236,15 @@ function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidd
   const sp=(S.energy<8?34:62)*(isNight()?0.95:1);S.mv=m>0.15;
   if(S.mv){if(Math.abs(dx)>Math.abs(dy))S.dir=dx>0?'right':'left';else S.dir=dy>0?'down':'up';
    let nx=S.px+dx*sp*dt,ny=S.py+dy*sp*dt;
-   const ok=(x,y)=>walkable(x,y)&&walkable(x-3,y)&&walkable(x+3,y);
-   if(ok(nx,S.py))S.px=nx;if(ok(S.px,ny))S.py=ny;S.ph+=dt*9}
+   const ok=(x,y)=>walkable(x,y)&&walkable(x-2,y)&&walkable(x+2,y);
+   const step=Math.hypot(nx-S.px,ny-S.py);let moved=false;
+   if(ok(nx,ny)){S.px=nx;S.py=ny;moved=true}
+   else{
+    if(ok(nx,S.py)){S.px=nx;moved=true}
+    if(ok(S.px,ny)){S.py=ny;moved=true}
+    if(!moved){const a0=Math.atan2(dy,dx);for(const da of [0.5,-0.5,1,-1,1.4,-1.4]){const a=a0+da,tx=S.px+Math.cos(a)*step*0.8,ty=S.py+Math.sin(a)*step*0.8;if(ok(tx,ty)){S.px=tx;S.py=ty;moved=true;break}}}
+   }
+   S.ph+=dt*(moved?9:2)}
   // time & survival
   S.time=(S.time+dt/DAY_LEN)%1;
   const night=isNight();
