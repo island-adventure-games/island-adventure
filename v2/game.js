@@ -51,7 +51,7 @@ let mask,maskW,maskH;
 function walkable(x,y){if(x<1||y<1||x>=maskW-1||y>=maskH-1)return false;const k=(((y|0)*maskW)+(x|0))*4;return mask[k]>128}
 
 // ---- state
-const S={px:176,py:539,dir:'down',mv:false,ph:0,hunger:80,thirst:80,energy:90,hp:100,time:0.34,day:1,obj:0,inv:{wood:0,stone:0,coconut:0,banana:0,fiber:0,fish:0,cooked:0,water:0,rope:0},spear:false,fires:[],shelters:[],started:false,doneShown:false,crateOpen:0,drank:false,talkedElder:false,ateFish:false,slept:false};
+const S={px:150,py:470,dir:'down',mv:false,ph:0,hunger:80,thirst:80,energy:90,hp:100,time:0.34,day:1,obj:0,inv:{wood:0,stone:0,coconut:0,banana:0,fiber:0,fish:0,cooked:0,water:0,rope:0},spear:false,fires:[],shelters:[],started:false,doneShown:false,crateOpen:0,drank:false,talkedElder:false,ateFish:false,slept:false};
 const DAY_LEN=240;// seconds per day cycle
 const N=[]; // nodes
 function node(type,x,y){N.push({type,x,y,left:type==='crate'?1:3,cool:0})}
@@ -243,7 +243,7 @@ function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidd
   const night=isNight();
   S.hunger=Math.max(0,S.hunger-dt*0.2);S.thirst=Math.max(0,S.thirst-dt*0.28);S.energy=Math.max(0,S.energy-dt*(night?0.2:0.08));
   if(S.hunger<=0||S.thirst<=0)S.hp=Math.max(0,S.hp-dt*2.5);else if(S.hunger>40&&S.thirst>40)S.hp=Math.min(100,S.hp+dt*0.8);
-  if(S.hp<=0){S.px=176;S.py=539;S.hunger=S.thirst=S.energy=S.hp=60;toast(t('collapsed'),3500)}
+  if(S.hp<=0){S.px=150;S.py=470;S.hunger=S.thirst=S.energy=S.hp=60;toast(t('collapsed'),3500)}
   for(const n of N){if(n.left<=0&&(n.cool-=dt)<=0){n.left=n.type==='crate'?0:3;if(n.type==='crate')n.left=0}}
   for(const n of N){if(n.type!=='crate'&&n.left<=0&&n.cool<=0)n.left=3}
   hudT-=dt;if(hudT<0){hudT=0.4;hud()}
@@ -263,8 +263,8 @@ function draw(ts){
  for(const n of N){if(n.left>0)list.push({y:n.y,f:()=>{const type=n.type==='crate'?'crate':n.type;spr('p_'+type,n.x,n.y,SPR[type][0])}})}
  for(const f of S.fires)list.push({y:f.y,f:()=>{spr('p_fire',f.x,f.y+4,0.07);const fl=0.5+0.5*Math.sin(ts/90+f.x);}});
  for(const f of S.shelters)list.push({y:f.y,f:()=>spr('p_shelter',f.x,f.y,0.1)});
- for(const p of NPC)list.push({y:p.y,f:()=>{const i=IM[p.img];if(!i)return;const h=40,w=i.width*h/i.height;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(p.x,p.y,10,4,0,0,7);cx.fill();cx.drawImage(i,p.x-w/2,p.y-h+2+Math.sin(ts/700+p.x)*0.5,w,h)}});
- list.push({y:S.py,f:()=>{const i=IM['hero_'+S.dir];if(!i)return;const h=40,w=i.width*h/i.height;
+ for(const p of NPC)list.push({y:p.y,f:()=>{const i=IM[p.img];if(!i)return;const h=32,w=i.width*h/i.height;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(p.x,p.y,10,4,0,0,7);cx.fill();cx.drawImage(i,p.x-w/2,p.y-h+2+Math.sin(ts/700+p.x)*0.5,w,h)}});
+ list.push({y:S.py,f:()=>{const i=IM['hero_'+S.dir];if(!i)return;const h=32,w=i.width*h/i.height;
    cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(S.px,S.py,9,3.5,0,0,7);cx.fill();
    const bob=S.mv?Math.abs(Math.sin(S.ph))*2.2:Math.sin(ts/600)*0.4;const tilt=S.mv?Math.sin(S.ph)*0.05:0;
    cx.save();cx.translate(S.px,S.py+1);cx.rotate(tilt);cx.drawImage(i,-w/2,-h-bob,w,h);cx.restore()}});
