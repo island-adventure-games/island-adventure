@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e2a2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Island Survival 2D</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="meters">
+    <div class="m"><i id="ih"></i><b><u id="mh"></u></b></div>
+    <div class="m"><i id="it"></i><b><u id="mt"></u></b></div>
+    <div class="m"><i id="ie"></i><b><u id="me"></u></b></div>
+    <div class="m"><i id="ip"></i><b><u id="mp"></u></b></div>
+  </div>
+  <div id="clock"></div>
+  <div id="obj"></div>
+  <div id="top">
+    <button id="bLang">AR</button>
+    <button id="bAI">AI</button>
+    <button id="bPack">🎒</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="prompt"></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="bAct">E</button>
+<div id="panel" class="hidden"></div>
+<div id="talk" class="hidden"></div>
+<div id="title">
+  <div class="card">
+    <h1 id="tTitle"></h1>
+    <p id="tSub"></p>
+    <button id="bStart"></button>
+    <p class="small" id="tHint"></p>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
