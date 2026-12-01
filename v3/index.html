@@ -31,7 +31,23 @@ const cs=new THREE.Color(0xe6c48c),cw=new THREE.Color(0xa8895a),cg=new THREE.Col
 for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=hAt(x,z);pos.setY(i,h);const n=Math.sin(x*1.7)*Math.cos(z*1.3)*.5+.5,n2=Math.sin(x*.23+z*.31)*.5+.5;
  if(h<0.15)t.copy(cw);else if(h<2.0)t.copy(cs).lerp(cw,Math.max(0,.3-h));else if(h<3.2)t.copy(cs).lerp(cg,(h-2)/1.2);else t.copy(cg).lerp(cd,Math.min(1,(h-3.2)/2));t.multiplyScalar(.85+n*.1+n2*.1);col.set([t.r,t.g,t.b],i*3)}
 g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
-const ter=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:dtex,roughness:.95}));ter.receiveShadow=true;scene.add(ter);
+const TL=new THREE.TextureLoader();const LT=(n,srgb)=>{const t=TL.load('tex/'+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MOBILE?4:8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+const TX={gc:LT('grass_c',1),gn:LT('grass_n'),sc:LT('sand_c',1),sn:LT('sand_n'),rc:LT('rock_c',1),rn:LT('rock_n')};
+const tmat=new THREE.MeshStandardMaterial({roughness:.92,metalness:0});
+tmat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{gc:{value:TX.gc},gn:{value:TX.gn},sc:{value:TX.sc},sn:{value:TX.sn},rc:{value:TX.rc},rn:{value:TX.rn}});
+sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=position;vWn=normal;');
+sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWp;varying vec3 vWn;uniform sampler2D gc,gn,sc,sn,rc,rn;
+vec3 tri(sampler2D t,vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(4.));w/=(w.x+w.y+w.z);return texture2D(t,p.zy*k).rgb*w.x+texture2D(t,p.xz*k).rgb*w.y+texture2D(t,p.xy*k).rgb*w.z;}
+float TW,TS,TR,TWET;vec3 TN;`).replace('#include <map_fragment>',`
+vec3 tn_=normalize(vWn);float slope=1.-tn_.y;float h_=vWp.y;
+float wg=smoothstep(1.8,3.4,h_)*(1.-smoothstep(.14,.32,slope));float wr=clamp(smoothstep(.2,.4,slope),0.,1.);float ws=clamp(1.-wg-wr,0.,1.);
+vec3 cg=tri(gc,vWp,tn_,.16);vec3 cg2=tri(gc,vWp,tn_,.021);cg=mix(cg,cg*cg2*1.9,.5)*vec3(.62,.8,.48);
+vec3 cs=tri(sc,vWp,tn_,.12)*vec3(1.08,.98,.85);vec3 cr=tri(rc,vWp,tn_,.09)*.8;
+float wet=1.-smoothstep(-.4,.9,h_);cs*=mix(1.,.45,wet);
+float sw=max(wg+ws+wr,.001);diffuseColor.rgb=(cg*wg+cs*ws+cr*wr)/sw;
+TN=(tri(gn,vWp,tn_,.16)*wg+tri(sn,vWp,tn_,.12)*ws+tri(rn,vWp,tn_,.09)*wr)/sw;TWET=wet*ws;`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 pn_=(TN-.5)*2.;normal=normalize(normal+normalize((viewMatrix*vec4(pn_.x,0.,pn_.y,0.)).xyz)*.55);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.95,.4,TWET);');};
+const ter=new THREE.Mesh(g,tmat);ter.receiveShadow=true;scene.add(ter);
 // water: three.js Water with a generated tiling normal map (mipmapped, no aliasing)
 const wn=new THREE.TextureLoader().load('waternormals.png');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;wn.anisotropy=8;
 const wg=new THREE.PlaneGeometry(1600,1600);
