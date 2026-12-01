@@ -51,7 +51,7 @@ let mask,maskW,maskH;
 function walkable(x,y){if(x<1||y<1||x>=maskW-1||y>=maskH-1)return false;const k=(((y|0)*maskW)+(x|0))*4;return mask[k]>128}
 
 // ---- state
-const S={px:300,py:520,dir:'down',mv:false,ph:0,hunger:80,thirst:80,energy:90,hp:100,time:0.34,day:1,obj:0,inv:{wood:0,stone:0,coconut:0,banana:0,fiber:0,fish:0,cooked:0,water:0,rope:0},spear:false,fires:[],shelters:[],started:false,doneShown:false,crateOpen:0,drank:false,talkedElder:false,ateFish:false,slept:false};
+const S={px:176,py:539,dir:'down',mv:false,ph:0,hunger:80,thirst:80,energy:90,hp:100,time:0.34,day:1,obj:0,inv:{wood:0,stone:0,coconut:0,banana:0,fiber:0,fish:0,cooked:0,water:0,rope:0},spear:false,fires:[],shelters:[],started:false,doneShown:false,crateOpen:0,drank:false,talkedElder:false,ateFish:false,slept:false};
 const DAY_LEN=240;// seconds per day cycle
 const N=[]; // nodes
 function node(type,x,y){N.push({type,x,y,left:type==='crate'?1:3,cool:0})}
@@ -236,14 +236,14 @@ function update(dt){if(!S.started||talking||!$('panel').classList.contains('hidd
   const sp=(S.energy<8?34:62)*(isNight()?0.95:1);S.mv=m>0.15;
   if(S.mv){if(Math.abs(dx)>Math.abs(dy))S.dir=dx>0?'right':'left';else S.dir=dy>0?'down':'up';
    let nx=S.px+dx*sp*dt,ny=S.py+dy*sp*dt;
-   const ok=(x,y)=>walkable(x,y)&&walkable(x-5,y)&&walkable(x+5,y);
+   const ok=(x,y)=>walkable(x,y)&&walkable(x-3,y)&&walkable(x+3,y);
    if(ok(nx,S.py))S.px=nx;if(ok(S.px,ny))S.py=ny;S.ph+=dt*9}
   // time & survival
   S.time=(S.time+dt/DAY_LEN)%1;
   const night=isNight();
   S.hunger=Math.max(0,S.hunger-dt*0.2);S.thirst=Math.max(0,S.thirst-dt*0.28);S.energy=Math.max(0,S.energy-dt*(night?0.2:0.08));
   if(S.hunger<=0||S.thirst<=0)S.hp=Math.max(0,S.hp-dt*2.5);else if(S.hunger>40&&S.thirst>40)S.hp=Math.min(100,S.hp+dt*0.8);
-  if(S.hp<=0){S.px=300;S.py=520;S.hunger=S.thirst=S.energy=S.hp=60;toast(t('collapsed'),3500)}
+  if(S.hp<=0){S.px=176;S.py=539;S.hunger=S.thirst=S.energy=S.hp=60;toast(t('collapsed'),3500)}
   for(const n of N){if(n.left<=0&&(n.cool-=dt)<=0){n.left=n.type==='crate'?0:3;if(n.type==='crate')n.left=0}}
   for(const n of N){if(n.type!=='crate'&&n.left<=0&&n.cool<=0)n.left=3}
   hudT-=dt;if(hudT<0){hudT=0.4;hud()}
@@ -284,7 +284,8 @@ function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;update(dt);d
 // ---- boot
 Promise.all(files.map(load)).then(()=>{
  const mi=IM.mask;maskW=mi.width;maskH=mi.height;const c=document.createElement('canvas');c.width=maskW;c.height=maskH;const x=c.getContext('2d');x.drawImage(mi,0,0);mask=x.getImageData(0,0,maskW,maskH).data;
- resize();applyLang();hud();requestAnimationFrame(loop);
+ if(!walkable(S.px,S.py)){let best=null,bd=1e9;for(let yy=0;yy<maskH;yy+=3)for(let xx=0;xx<maskW;xx+=3)if(walkable(xx,yy)){const d=Math.hypot(xx-S.px,yy-S.py);if(d<bd){bd=d;best=[xx,yy]}}if(best){S.px=best[0];S.py=best[1]}}
+ resize();applyLang();hud();requestAnimationFrame(loop);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.x=joy.y=0});
  const m=location.hash.match(/demo=(\d+),(\d+),([\d.]+)(?:,(\w+))?/);if(m){$('title').classList.add('hidden');S.started=true;S.px=+m[1];S.py=+m[2];S.time=+m[3];if(m[4])S.dir=m[4];S.inv.wood=6;S.inv.stone=3;S.inv.fiber=4;S.inv.banana=2}});
 window.__g={S,N,NPC,craft,act,walkable,SPOTS,setT:v=>{S.time=v},start:()=>$('bStart').click(),talk:i=>openTalk(NPC[i]),panel:()=>panel(true),aiPanel,keys,joy};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
