@@ -43,7 +43,7 @@ const foam=new THREE.Group();for(let a=0;a<720;a++){const an=a/720*6.2832;let r=
 // loading
 const L=new GLTFLoader();const names=['hero','tree_palmDetailedTall','tree_palmDetailedShort','tree_palmBend','tree_palmTall','rock_largeA','rock_largeB','rock_largeC','rock_smallA','rock_smallB','rock_tallA','stump_roundDetailed','log','log_stack','plant_bush','plant_bushLarge','grass_large','grass_leafs','flower_yellowA','flower_redA','tent','campfire-pit','tool-axe','box','barrel','chest','boat-row-small','crate'];
 const M={};await Promise.all(names.map(n=>L.loadAsync('models/'+n+'.glb').then(x=>M[n]=x)));
-function prep(n,h){const o=M[n].scene.clone(true);const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const k=h/sz.y;const w=new THREE.Group();o.position.set(-c.x,-b.min.y,-c.z);const sc=new THREE.Group();sc.add(o);sc.scale.setScalar(k);w.add(sc);w.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return w}
+function prep(n,h){const o=M[n].scene.clone(true);const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());const k=h/sz.y;const w=new THREE.Group();o.position.set(-c.x,-b.min.y,-c.z);const sc=new THREE.Group();sc.add(o);sc.scale.setScalar(k);w.add(sc);w.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach((q,k)=>{if(q.metalness>.5){const c=q.clone();c.metalness=0;c.roughness=.9;if(/leaf|grass/i.test(c.name))c.color.setRGB(c.color.r*1.25,c.color.g*.8,c.color.b*.35);if(Array.isArray(m.material))m.material[k]=c;else m.material=c}})}});return w}
 // palms
 const palms=[];let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const PT=[['tree_palmDetailedTall',7.5],['tree_palmDetailedShort',5.5],['tree_palmBend',6.5],['tree_palmTall',8]];
@@ -60,17 +60,17 @@ const fire=new THREE.PointLight(0xff8a3a,12,16,2);fire.position.set(5,hAt(5,6)+1
 const wr=new THREE.Group();const mt=new THREE.MeshStandardMaterial({color:0x8a8a8a,roughness:.55,metalness:.6});const fus=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.2,9,16),mt);fus.rotation.z=Math.PI/2;fus.position.y=1.2;fus.castShadow=true;wr.add(fus);const wing=new THREE.Mesh(new THREE.BoxGeometry(2.4,.2,9),mt);wing.position.set(0,.9,0);wing.rotation.z=.2;wing.castShadow=true;wr.add(wing);const tail=new THREE.Mesh(new THREE.BoxGeometry(.2,2.6,1.6),mt);tail.position.set(-4.4,2.6,0);wr.add(tail);wr.position.set(-14,hAt(-14,-4)+.2,-4);wr.rotation.y=.5;scene.add(wr);blockers.push({x:-14,z:-4,r:3.2});
 // hero (CC0 Quaternius mannequin, tinted by height)
 const hero=new THREE.Group();const hm=M.hero.scene;scene.add(hero);hero.add(hm);
-const hb=new THREE.Box3().setFromObject(hm),hh=hb.getSize(new THREE.Vector3()).y;hm.scale.setScalar(1.8/hh);
-hm.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const m=o.material.clone();m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vM;').replace('#include <project_vertex>','vM=transformed;\n#include <project_vertex>');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vM;').replace('#include <color_fragment>',`#include <color_fragment>
+const hh=1.83;hm.scale.setScalar(1);
+hm.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const m=o.material.clone();m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vM;').replace('#include <project_vertex>','vM=position;\n#include <project_vertex>');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vM;').replace('#include <color_fragment>',`#include <color_fragment>
 float yy=vM.y/${hh.toFixed(3)};vec3 c=vec3(.26,.20,.14);
-if(yy>.05)c=vec3(.42,.36,.27);if(yy>.5)c=vec3(.16,.46,.5);if(yy>.84)c=vec3(.78,.55,.4);if(yy>.9&&vM.z>-.02&&yy<.97)c=vec3(.78,.55,.4);if(yy>.93)c=mix(vec3(.78,.55,.4),vec3(.1,.3,.34),step(.955,yy)*step(vM.z,.12));
+if(yy>.06)c=vec3(.40,.34,.25);if(yy>.5)c=vec3(.10,.40,.45);if(yy>.84)c=vec3(.72,.5,.36);if(yy>.93&&vM.z<.02)c=vec3(.08,.06,.05);
 diffuseColor.rgb=c;`)};o.material=m}});
 const mixer=new THREE.AnimationMixer(hm),A={};for(const c of M.hero.animations)A[c.name]=mixer.clipAction(c);
 for(const n of ['Death01','Jump_Start','Sword_Attack','Roll','Jump_Land','Interact']){A[n].setLoop(THREE.LoopOnce,1);A[n].clampWhenFinished=true}
 let cur=null,lock=0;function play(n,fade=.2,ts=1){const a=A[n];if(!a||cur===a)return;a.reset();a.timeScale=ts;a.enabled=true;a.play();if(cur)cur.crossFadeTo(a,fade,false);cur=a}
 play('Idle_Loop',0);
 // axe in hand
-const hand=hm.getObjectByName('DEF-hand.R');if(hand){const ax=prep('tool-axe',.7);ax.traverse(m=>{});const holder=new THREE.Group();holder.add(ax);holder.scale.setScalar(1.8/hh*0+1/ (1.8/hh) *1);ax.rotation.set(0,0,0);hand.add(holder);window.__axe=holder}
+const hand=hm.getObjectByName('DEF-hand.R');if(hand){const ax=prep('tool-axe',.7);ax.traverse(m=>{});const holder=new THREE.Group();holder.add(ax);holder.scale.setScalar(1);ax.rotation.set(0,0,0);hand.add(holder);window.__axe=holder}
 hero.position.set(3,hAt(3,3),3);
 // footprints
 const fp=[];const fgeo=new THREE.CircleGeometry(.1,8);fgeo.rotateX(-Math.PI/2);
