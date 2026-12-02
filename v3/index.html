@@ -13,8 +13,8 @@
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';import {Sky} from './Sky.js';import {Water} from './Water.js';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
-const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<800;const UP=new URLSearchParams(location.search);let QL=UP.get('q')||(MOBILE?'mid':'high');
-const renderer=new THREE.WebGLRenderer({antialias:UP.get('aa')!=='0',powerPreference:'high-performance'});const pr=()=>Math.min(devicePixelRatio,QL==='high'?3:QL==='mid'?2.25:1.25);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
+const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<800;const UP=new URLSearchParams(location.search);let QL=UP.get('q')||'high';
+const renderer=new THREE.WebGLRenderer({antialias:UP.get('aa')!=='0',powerPreference:'high-performance'});const pr=()=>Math.min(devicePixelRatio,QL==='high'?2.5:QL==='mid'?2:1.25);renderer.setPixelRatio(pr());renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,900);
 const sky=new Sky();sky.scale.setScalar(450000);scene.add(sky);const su=sky.material.uniforms;su.turbidity.value=8;su.rayleigh.value=2.2;su.mieCoefficient.value=0.006;su.mieDirectionalG.value=0.92;
@@ -77,7 +77,7 @@ const lowWater=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x1a4a5a,
 const foamTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const foam=new THREE.Group();for(let a=0;a<720;a++){const an=a/720*6.2832;let r=RAD*1.05;while(r>20&&hAt(Math.cos(an)*r,Math.sin(an)*r)<0.0)r-=.25;if(a%2)continue;const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),new THREE.MeshBasicMaterial({map:foamTex,transparent:true,depthWrite:false,opacity:.55,fog:true}));s.rotation.x=-Math.PI/2;s.position.set(Math.cos(an)*(r+.5),-.02,Math.sin(an)*(r+.5));foam.add(s)}scene.add(foam);
 // loading
-const HP=new URLSearchParams(location.search).get('hero')==='rogue'?'rogue':'scout';
+const HP=new URLSearchParams(location.search).get('hero')==='scout'?'scout':'rogue';
 const PROF={scout:{file:'h_scout',h:1.82,idle:'idle',walk:'walk',run:'run',atk:'grasp',atkTs:2.5,wref:1.5,rref:5},rogue:{file:'h_rogue',h:1.8,idle:'Idle',walk:'Walking_A',run:'Running_A',atk:'1H_Melee_Attack_Chop',jump:'Jump_Full_Short',roll:'Dodge_Forward',death:'Death_A',wref:1.6,rref:4.6}}[HP];
 const L=new GLTFLoader();const names=[PROF.file,'h_palm1','h_palm2','rock_largeA','rock_largeB','rock_largeC','rock_smallA','rock_smallB','rock_tallA','stump_roundDetailed','log','log_stack','plant_bush','plant_bushLarge','grass_large','grass_leafs','flower_yellowA','flower_redA','tent','campfire-pit','tool-axe','box','barrel','chest','boat-row-small','crate'];
 const M={};await Promise.all(names.map(n=>L.loadAsync('models/'+n+'.glb').then(x=>M[n]=x)));M.hero=M[PROF.file];
